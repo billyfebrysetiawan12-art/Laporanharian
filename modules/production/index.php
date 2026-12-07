@@ -1,0 +1,7 @@
+<?php
+require_once __DIR__.'/../../includes/bootstrap.php';
+$pageTitle='Laporan Produksi';$active='production';
+$rows=$pdo->query("SELECT pr.*,p.product_name,m.machine_name FROM production_reports pr LEFT JOIN products p ON p.id=pr.product_id LEFT JOIN machines m ON m.id=pr.machine_id ORDER BY pr.report_date DESC,pr.id DESC LIMIT 200")->fetchAll();
+require __DIR__.'/../../includes/header.php'; ?>
+<div class="panel"><div class="d-flex justify-content-between align-items-center mb-3"><div><h3 class="panel-title">Data hasil produksi</h3><div class="panel-subtitle">Catat target, output aktual, reject, shift, dan operator.</div></div><a class="btn btn-primary" href="create.php"><i class="bi bi-plus-lg"></i> Tambah laporan</a></div><div class="table-responsive"><table class="table"><thead><tr><th>Tanggal</th><th>Shift</th><th>Operator</th><th>Produk</th><th>Line</th><th>Target</th><th>Aktual</th><th>Reject</th><th>Pencapaian</th></tr></thead><tbody><?php foreach($rows as $r): $pct=$r['target_qty']?round($r['actual_qty']/$r['target_qty']*100):0; ?><tr><td><?= e($r['report_date']) ?></td><td><?= e($r['shift']) ?></td><td><?= e($r['operator_name']) ?></td><td><?= e($r['product_name']??'-') ?></td><td><?= e($r['machine_name']??'-') ?></td><td><?= number_format($r['target_qty']) ?></td><td><?= number_format($r['actual_qty']) ?></td><td><?= number_format($r['reject_qty']) ?></td><td><span class="badge-soft"><?= $pct ?>%</span></td></tr><?php endforeach; ?></tbody></table></div></div>
+<?php require __DIR__.'/../../includes/footer.php'; ?>
